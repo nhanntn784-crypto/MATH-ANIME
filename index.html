@@ -1030,6 +1030,7 @@
         noiseBuf: null, muted: false, bgmTimer: null, bgmStep: 0, voiceEls: {}, currentVoice: null,
 
         init() {
+          this.unlockBgm();
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
@@ -1465,13 +1466,43 @@
           this.bgmEl.playbackRate = isSuddenDeath() ? 1.07 : 1.0;
           if (this.bgmEl.paused) this.bgmEl.play().catch(() => {});
         },
+        unlockBgm() {
+          this.preloadBgm();
+          if (!this.bgmEl || this._bgmUnlocked) return;
+          this._bgmUnlocked = true;
+          if (this.bgmEl.paused && (state.phase === 'MENU' || state.phase === 'OVER')) {
+            this.bgmEl.muted = true;
+            this.bgmEl.play().then(() => {
+              if (state.phase === 'MENU' || state.phase === 'OVER') {
+                this.bgmEl.pause();
+                this.bgmEl.currentTime = 0;
+              }
+              this.bgmEl.muted = false;
+            }).catch(() => { this._bgmUnlocked = false; this.bgmEl.muted = false; });
+          }
+        },
         startBgm() {
           this.preloadBgm();
           if (!this.bgmEl) return;
+          this.bgmEl.muted = false;
           this.bgmEl.currentTime = 0;
           this.bgmEl.volume = 0.36;
           this.bgmEl.playbackRate = 1.0;
-          if (!this.muted) this.bgmEl.play().catch(() => {});
+          if (!this.muted) {
+            const p = this.bgmEl.play();
+            if (p && p.catch) {
+              p.catch(() => {
+                const retry = () => {
+                  if (!this.muted && state.phase !== 'MENU' && state.phase !== 'OVER' && this.bgmEl && this.bgmEl.paused) {
+                    this.bgmEl.muted = false;
+                    this.bgmEl.play().catch(() => {});
+                  }
+                };
+                window.addEventListener('pointerdown', retry, { once: true });
+                window.addEventListener('keydown', retry, { once: true });
+              });
+            }
+          }
         },
         stopBgm() {
           if (this.duckTimer) { clearTimeout(this.duckTimer); this.duckTimer = null; }
@@ -4136,8 +4167,8 @@
             this.roomRef.child('players/' + slot + '/charId').set(p.charId).catch(() => {});
             this._hostSyncLobby(); return;
           }
-          if (msg.type === 'toggle_bo3' && slot === 0 && !hs.inGame) {
-            hs.bo3 = !hs.bo3;
+          if ((msg.type === 'toggle_bo3' || msg.type === 'set_format') && slot === 0 && !hs.inGame) {
+            hs.bo3 = msg.bo3 !== undefined ? Boolean(msg.bo3) : !hs.bo3;
             hs.players.forEach(pl => { if (pl) pl.ready = false; });
             this._hostSyncLobby(); return;
           }
@@ -4149,16 +4180,21 @@
             this._broadcastEvent({ type: 'lobby_chat', slot, sender: p.name, text: String(msg.text).slice(0, 120) });
             return;
           }
-          if (msg.type === 'emote' && msg.emote) {
+          if ((msg.type === 'emote' || msg.type === 'send_emote') && msg.emote) {
             this._broadcastEvent({ type: 'emote_pop', slot, emote: msg.emote });
             return;
           }
-          if (msg.type === 'ready' && !hs.inGame) {
+          if ((msg.type === 'ready' || msg.type === 'toggle_ready') && !hs.inGame) {
             p.ready = !p.ready;
             this._hostSyncLobby();
             if (hs.players[0] && hs.players[1] && hs.players[0].ready && hs.players[1].ready) {
               this._hostStartMatch(true);
             }
+            return;
+          }
+          if (msg.type === 'rematch' && !hs.inGame) {
+            hs.players.forEach(pl => { if (pl) pl.ready = false; });
+            this._hostSyncLobby();
             return;
           }
           if (msg.type === 'cast_rage' && hs.inGame && (hs.phase === 'ACTIVE' || hs.phase === 'CLASH_WINDOW')) {
@@ -4588,7 +4624,7 @@
             return;
           }
           if (msg.type === 'clock_tick') {
-            state.matchTimeLeft = msg.matchTimeLeft; updateHud(); return;
+            state.matchTimeLeft = msg.matchTimeLeft; Sound.updateBgmState(); updateHud(); return;
           }
           if (msg.type === 'round_prepare') {
             clearRoundTimers();
@@ -4888,6 +4924,7 @@
       el.btnSendLobbyChat.addEventListener('click', sendLobbyChatMsg);
       el.lobbyChatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendLobbyChatMsg(); } });
       el.btnLobbyReady.addEventListener('click', () => {
+        Sound.init();
         if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify({ type: 'toggle_ready' }));
       });
       el.btnCastRage.addEventListener('click', () => castRageSkill());
