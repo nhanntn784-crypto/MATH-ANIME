@@ -794,7 +794,8 @@
             <button id="btnCopyCode" type="button" class="cyber-hud-btn anime-btn-sheen chamfer-btn px-2.5 py-1 text-[10px] font-bold text-slate-100">📋 Copy</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="btnTogglePublic" type="button" class="cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-emerald-400/60 text-emerald-200">🌐 Công khai</button>
+            <button id="btnToggleDiff" type="button" title="Đổi độ khó câu hỏi (Chủ phòng)" class="cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-emerald-400/70 text-emerald-200">🟢 Dễ</button>
+            <button id="btnTogglePublic" type="button" class="cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-cyan-400/60 text-cyan-200">🌐 Công khai</button>
             <button id="btnToggleBo3" type="button" class="cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase text-amber-200 border-amber-400/50">BO3</button>
             <button id="btnLeaveRoom" type="button" class="cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-rose-500/60 text-rose-300">Rời phòng</button>
           </div>
@@ -893,7 +894,7 @@
   </div>
 
   <!-- ===================== MODAL: POST-MATCH RESULT ===================== -->
-  <div id="resultModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+  <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
     <div class="anime-panel w-full max-w-md rounded-2xl p-6 border-2 border-amber-400/60 text-center">
       <div id="resultBadge" class="inline-flex items-center px-3 py-1 text-xs font-anime italic font-bold uppercase tracking-widest mb-2">KẾT THÚC</div>
       <h2 id="resultTitle" class="font-anime italic text-3xl font-bold tracking-wider text-white mb-1">CHIẾN THẮNG!</h2>
@@ -1131,6 +1132,42 @@
         }
         const b = randInt(3, 9), ans = randInt(3, 9);
         return { text: `${b * ans} ÷ ${b} = ?`, answer: ans, diff: 'easy', category: '⚡ ĐẤU CHƯỞNG!' };
+      }
+
+      const ONLINE_DIFF_LABELS = {
+        easy: { label: '🟢 Dễ', cls: 'cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-emerald-400/75 text-emerald-200' },
+        medium: { label: '🟡 Thường', cls: 'cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-amber-400/75 text-amber-200' },
+        hard: { label: '🔴 Khó', cls: 'cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-rose-500/80 text-rose-200' },
+        mixed: { label: '⚡ Hỗn hợp', cls: 'cyber-hud-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase border-purple-400/75 text-purple-200' }
+      };
+
+      function generateOnlineEasyQuestion() {
+        // Dễ: Cộng trừ nhân chia + Chu vi, Diện tích tam giác!
+        const roll = Math.random();
+        if (roll < 0.35) {
+          if (Math.random() < 0.5) {
+            const a = randInt(5, 18), b = randInt(5, 18), c = randInt(Math.abs(a - b) + 2, a + b - 2);
+            return { text: `Tam giác 3 cạnh ${a}, ${b}, ${c} → Chu vi = ?`, answer: a + b + c, diff: 'easy', category: 'CHU VI TAM GIÁC', hint: `Chu vi = ${a} + ${b} + ${c} = ${a + b + c}` };
+          } else {
+            const base = randInt(4, 16) * 2, h = randInt(3, 14);
+            return { text: `Tam giác đáy ${base}, cao ${h} → S = ?`, answer: (base * h) / 2, diff: 'easy', category: 'DIỆN TÍCH TAM GIÁC', hint: `S = (${base} × ${h}) ÷ 2 = ${(base * h) / 2}` };
+          }
+        }
+        const op = randInt(0, 3);
+        if (op === 0) { const a = randInt(12, 68), b = randInt(9, 49); return { text: `${a} + ${b} = ?`, answer: a + b, diff: 'easy', category: 'TỨ PHÉP TÍNH' }; }
+        if (op === 1) { const a = randInt(35, 95), b = randInt(12, a - 5); return { text: `${a} - ${b} = ?`, answer: a - b, diff: 'easy', category: 'TỨ PHÉP TÍNH' }; }
+        if (op === 2) { const a = randInt(4, 12), b = randInt(3, 12); return { text: `${a} × ${b} = ?`, answer: a * b, diff: 'easy', category: 'TỨ PHÉP TÍNH' }; }
+        const b = randInt(3, 12), ans = randInt(3, 12);
+        return { text: `${b * ans} ÷ ${b} = ?`, answer: ans, diff: 'easy', category: 'TỨ PHÉP TÍNH' };
+      }
+
+      function generateOnlineQuestion(diffMode, rankTier, diffCycle, forceHard) {
+        if (forceHard) return generateQuestion('hard', Math.max(2, rankTier || 1));
+        if (diffMode === 'easy') return generateOnlineEasyQuestion();
+        if (diffMode === 'medium') return generateQuestion('medium', Math.max(1, rankTier || 1));
+        if (diffMode === 'hard') return generateQuestion('hard', Math.max(2, rankTier || 2));
+        const d = diffCycle.length ? diffCycle.shift() : 'easy';
+        return generateQuestion(d, rankTier || 1);
       }
 
       function createDifficultyCycle() {
@@ -3458,7 +3495,7 @@
         diffCycle: [],
         playerHp: 100, botHp: 100,
         playerCombo: 0, botCombo: 0,
-        playerFocusReady: false, botFocusReady: false, playerRage: 0, playerInfinityUsed: false, playerInfinityActive: false, botInfinityUsed: false, botInfinityActive: false, forceHardNext: false, botSlowNextMs: 0, bo3: true, mySetWins: 0, oppSetWins: 0, myReady: false,
+        playerFocusReady: false, botFocusReady: false, playerRage: 0, playerInfinityUsed: false, playerInfinityActive: false, botInfinityUsed: false, botInfinityActive: false, forceHardNext: false, botSlowNextMs: 0, bo3: true, diffMode: 'easy', mySetWins: 0, oppSetWins: 0, myReady: false,
         playerExposed: false, botExposed: false,
         clashBonus: 0,
         currentQuestion: null,
@@ -3524,6 +3561,7 @@
         lobbyConnBadge: document.getElementById('lobbyConnBadge'),
         publicRoomList: document.getElementById('publicRoomList'),
         btnCopyCode: document.getElementById('btnCopyCode'),
+        btnToggleDiff: document.getElementById('btnToggleDiff'),
         btnTogglePublic: document.getElementById('btnTogglePublic'),
         btnLeaveRoom: document.getElementById('btnLeaveRoom'),
         lobbyChatLog: document.getElementById('lobbyChatLog'),
@@ -3723,13 +3761,16 @@
       }
 
       function showMainMenu() {
-        clearAllTimers(); Sound.stopBgm();
+        clearAllTimers();
+        if (typeof cleanupCoopSession === 'function') cleanupCoopSession();
+        if (typeof cleanupRankedQueue === 'function') cleanupRankedQueue();
+        Sound.stopBgm();
         if (state.ws) { try { state.ws.close(); } catch {} state.ws = null; }
         state.phase = 'MENU';
         el.appShell.classList.add('hidden');
-        el.resultModal.classList.add('hidden');
-        el.onlineModal.classList.add('hidden');
-        el.practiceModal.classList.add('hidden');
+        ['resultModal', 'onlineModal', 'practiceModal', 'coopModal', 'fighterSelectModal', 'avatarPickerModal', 'leaderboardModal', 'rankedMatchModal', 'historyModal'].forEach(id => {
+          document.getElementById(id)?.classList.add('hidden');
+        });
         el.mainMenuScreen.classList.remove('hidden');
         renderMainMenu();
       }
@@ -3804,12 +3845,17 @@
           renderQuestionText(s);
           return;
         }
-        // Escape HTML first, then color-code variables, operators, commas (system divider), and ? badge!
-        let h = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        h = h.replace(/\s*,\s*/g, '<span class="eq-sep"></span>');
-        h = h.replace(/([+\-×÷=→⇒])/g, '<span class="eq-op">$1</span>');
-        h = h.replace(/(?<![A-Za-zÀ-ỹ])([xyabn])(?![A-Za-zÀ-ỹ])/g, '<span class="eq-var">$1</span>');
-        h = h.replace(/\?/g, '<span class="eq-qmark">?</span>');
+        // Single-pass tokenizer: escapes HTML & highlights variables/operators/commas/? without ever touching generated tags!
+        const h = s.replace(/\s*,\s*|([+\-×÷=→⇒])|\?|(?<![A-Za-zÀ-ỹ])([xyabn])(?![A-Za-zÀ-ỹ])|[&<>]/g, (m, op, v) => {
+          if (m === '&') return '&amp;';
+          if (m === '<') return '&lt;';
+          if (m === '>') return '&gt;';
+          if (m === '?') return '<span class="eq-qmark">?</span>';
+          if (op) return `<span class="eq-op">${op}</span>`;
+          if (v) return `<span class="eq-var">${v}</span>`;
+          if (m.includes(',')) return '<span class="eq-sep"></span>';
+          return m;
+        });
         el.questionText.innerHTML = h;
         const box = document.getElementById('eqHudBox');
         if (box) {
@@ -4478,7 +4524,7 @@
               <img src="${ASSETS.portraits[r.hostChar] || ASSETS.portraits.goku}" class="w-8 h-8 rounded object-cover border border-cyan-400/70 shrink-0" />
               <div class="min-w-0">
                 <div class="font-bold text-white truncate text-xs">${r.hostName} <span class="font-mono-num text-amber-300 ml-1">#${r.code}</span></div>
-                <div class="text-[10px] text-slate-400">${r.bo3 ? 'BO3' : 'BO1'} • ${r.count}/2 người ${r.inGame ? '• Đang đấu' : '• Đang chờ'}</div>
+                <div class="text-[10px] text-slate-400">${(ONLINE_DIFF_LABELS[r.diffMode] || ONLINE_DIFF_LABELS.easy).label} • ${r.bo3 ? 'BO3' : 'BO1'} • ${r.count}/2 người ${r.inGame ? '• Đang đấu' : '• Đang chờ'}</div>
               </div>
             </div>
             <button type="button" ${full ? 'disabled' : ''} class="px-2.5 py-1 rounded font-anime font-bold text-[10px] uppercase ${full ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'}">
@@ -4508,7 +4554,14 @@
         el.onlineLobbyView.classList.remove('hidden');
         el.lobbyCodeLabel.textContent = msg.code || state.roomCode;
         state.bo3 = Boolean(msg.bo3);
+        state.diffMode = msg.diffMode || 'easy';
         el.btnToggleBo3.textContent = state.bo3 ? 'BO3' : 'BO1';
+        if (el.btnToggleDiff) {
+          const dm = ONLINE_DIFF_LABELS[state.diffMode] || ONLINE_DIFF_LABELS.easy;
+          el.btnToggleDiff.textContent = dm.label;
+          el.btnToggleDiff.className = dm.cls;
+          el.btnToggleDiff.disabled = state.mySlot !== 0;
+        }
         if (el.btnTogglePublic) {
           const pub = msg.isPublic !== false;
           el.btnTogglePublic.textContent = pub ? '🌐 Công khai' : '🔒 Riêng tư';
@@ -4573,9 +4626,6 @@
 
       const DEFAULT_FIREBASE_URL = "https://math-duel-anime-default-rtdb.asia-southeast1.firebasedatabase.app";
       function getSavedFirebaseConfig() {
-        const inp = document.getElementById('fbDbUrlInput');
-        const typedUrl = inp ? inp.value.trim() : '';
-        if (typedUrl && typedUrl.startsWith('http')) return { databaseURL: typedUrl.replace(/\/+$/, '') };
         if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.databaseURL && !window.FIREBASE_CONFIG.databaseURL.includes('TEN-DU-AN')) {
           return { databaseURL: window.FIREBASE_CONFIG.databaseURL.replace(/\/+$/, '') };
         }
@@ -4662,6 +4712,7 @@
               hostChar: p0 ? p0.charId : 'goku',
               count,
               bo3: Boolean(r.meta.bo3),
+              diffMode: r.meta.diffMode || 'easy',
               inGame: Boolean(r.meta.inGame)
             });
           });
@@ -4743,8 +4794,8 @@
           if (!this.hostState || !this.roomRef) return;
           const hs = this.hostState;
           const players = hs.players.filter(Boolean).map(p => ({ slot: p.slot, name: p.name, charId: p.charId, ready: p.ready }));
-          this.roomRef.child('meta').update({ bo3: hs.bo3, isPublic: hs.isPublic, inGame: hs.inGame }).catch(() => {});
-          this._broadcastEvent({ type: 'lobby_state', code: this.roomCode, bo3: hs.bo3, isPublic: hs.isPublic, players });
+          this.roomRef.child('meta').update({ bo3: hs.bo3, diffMode: hs.diffMode || 'easy', isPublic: hs.isPublic, inGame: hs.inGame }).catch(() => {});
+          this._broadcastEvent({ type: 'lobby_state', code: this.roomCode, bo3: hs.bo3, diffMode: hs.diffMode || 'easy', isPublic: hs.isPublic, players });
         }
 
         _hostHandleAction(slot, msg) {
@@ -4781,6 +4832,13 @@
           }
           if ((msg.type === 'toggle_bo3' || msg.type === 'set_format') && slot === 0 && !hs.inGame) {
             hs.bo3 = msg.bo3 !== undefined ? Boolean(msg.bo3) : !hs.bo3;
+            hs.players.forEach(pl => { if (pl) pl.ready = false; });
+            this._hostSyncLobby(); return;
+          }
+          if (msg.type === 'toggle_diff' && slot === 0 && !hs.inGame) {
+            const order = ['easy', 'medium', 'hard', 'mixed'];
+            const nextIdx = (order.indexOf(hs.diffMode || 'easy') + 1) % order.length;
+            hs.diffMode = msg.diffMode && order.includes(msg.diffMode) ? msg.diffMode : order[nextIdx];
             hs.players.forEach(pl => { if (pl) pl.ready = false; });
             this._hostSyncLobby(); return;
           }
@@ -4934,10 +4992,11 @@
           this._broadcastEvent({ type: 'round_prepare', roundNum: hs.roundNum });
           this.hostTimers.prepT = setTimeout(() => {
             if (!hs.inGame) return;
-            let diff = hs.forceHardNext ? 'hard' : (hs.diffCycle.length ? hs.diffCycle.shift() : 'easy');
+            const wasForceHard = Boolean(hs.forceHardNext);
             hs.forceHardNext = false;
             if (!hs.diffCycle.length) hs.diffCycle = createDifficultyCycle();
-            const q = generateQuestion(diff, hs.rankTier || 1);
+            const q = generateOnlineQuestion(hs.diffMode || 'easy', hs.rankTier || 1, hs.diffCycle, wasForceHard);
+            const diff = q.diff || 'easy';
             hs.currentQ = q; hs.phase = 'ACTIVE'; hs.qStartAt = Date.now();
             const timeLimitMs = diff === 'hard' ? 12000 : diff === 'medium' ? 10000 : 8500;
             this._broadcastEvent({ type: 'question_push', diff, category: q.category, text: q.text, timeLimitMs });
@@ -5034,12 +5093,12 @@
               setWins: 0, hits: 0, wrongs: 0, maxCombo: 0, rts: []
             };
             this.hostState = {
-              bo3: true, isPublic: msg.isPublic !== false, isRanked: Boolean(msg.isRanked), inGame: false,
+              bo3: true, diffMode: msg.isRanked ? 'mixed' : 'easy', isPublic: msg.isPublic !== false, isRanked: Boolean(msg.isRanked), inGame: false,
               rankTier: msg.rankTier || 1, players: [hostPlayer, null]
             };
             const ref = this.db.ref('rooms/' + code);
             ref.set({
-              meta: { bo3: true, isPublic: this.hostState.isPublic, inGame: false, createdAt: Date.now() },
+              meta: { bo3: true, diffMode: this.hostState.diffMode, isPublic: this.hostState.isPublic, inGame: false, createdAt: Date.now() },
               players: { 0: { name: hostPlayer.name, charId: hostPlayer.charId } }
             }).then(() => {
               this._attachRoomListeners(code, 0);
@@ -5766,6 +5825,9 @@
       el.btnCloseHistory.addEventListener('click', () => el.historyModal.classList.add('hidden'));
       el.btnQuickMatch.addEventListener('click', () => connectOnline('quick'));
       el.btnCreateRoom.addEventListener('click', () => connectOnline('create'));
+      el.btnToggleDiff?.addEventListener('click', () => {
+        if (state.ws && state.ws.readyState === 1 && state.mySlot === 0) state.ws.send(JSON.stringify({ type: 'toggle_diff' }));
+      });
       el.btnToggleBo3.addEventListener('click', () => {
         if (state.ws && state.ws.readyState === 1 && state.mySlot === 0) state.ws.send(JSON.stringify({ type: 'set_format', bo3: !state.bo3 }));
       });
@@ -5814,8 +5876,19 @@
       el.btnResultMenu.addEventListener('click', () => showMainMenu());
 
       el.btnRematch.addEventListener('click', () => {
+        el.resultModal.classList.add('hidden');
         if (state.gameMode === 'online') {
           if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify({ type: 'rematch' }));
+        } else if (state.gameMode === 'coop' && state.coop) {
+          if (state.coop.isOnline) {
+            showMainMenu(); renderCoopModal();
+            document.getElementById('coopModal').classList.remove('hidden');
+          } else {
+            startCoopRaid({ bossId: state.coop.bossId, isOnline: false, isHost: true });
+          }
+        } else if (state.gameMode === 'ranked') {
+          showMainMenu();
+          startRankedMatchmaking();
         } else {
           startLocalMatch(state.gameMode);
         }
@@ -5870,7 +5943,7 @@
         Sound.init(); Sound.muted = !Sound.muted;
         Sound.updateBgmState();
         el.muteIcon.textContent = Sound.muted ? '🔇' : '🔊';
-        el.btnMenuMute.textContent = Sound.muted ? '🔇 Đã tắt' : '🔊 Âm thanh';
+        el.btnMenuMute.textContent = Sound.muted ? '🔇' : '🔊';
       }
       el.btnMute.addEventListener('click', toggleMute);
       el.btnMenuMute.addEventListener('click', toggleMute);
