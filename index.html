@@ -192,6 +192,65 @@
       50% { box-shadow: 0 0 22px rgba(255, 42, 95, 0.95); }
     }
     .rage-ready-glow { animation: rage-ready 0.9s infinite; }
+
+    /* AAA Cyber-Anime Holographic Equation Plate */
+    .eq-hud-frame {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(7, 13, 32, 0.94) 0%, rgba(11, 20, 48, 0.97) 55%, rgba(6, 11, 26, 0.96) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      border-radius: 16px;
+      box-shadow:
+        0 14px 38px rgba(0, 0, 0, 0.78),
+        0 0 28px rgba(0, 229, 255, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -10px 24px rgba(0, 229, 255, 0.08);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+    .eq-hud-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 4px);
+      pointer-events: none;
+    }
+    .eq-hud-frame::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 12%; right: 12%; height: 2px;
+      background: linear-gradient(90deg, transparent, #00e5ff, #fde047, #00e5ff, transparent);
+      pointer-events: none;
+    }
+    .eq-corner {
+      position: absolute; width: 12px; height: 12px; pointer-events: none;
+      border-color: #fde047;
+    }
+    .eq-c-tl { top: 5px; left: 6px; border-top: 2.5px solid; border-left: 2.5px solid; border-radius: 3px 0 0 0; }
+    .eq-c-tr { top: 5px; right: 6px; border-top: 2.5px solid; border-right: 2.5px solid; border-radius: 0 3px 0 0; }
+    .eq-c-bl { bottom: 5px; left: 6px; border-bottom: 2.5px solid; border-left: 2.5px solid; border-radius: 0 0 0 3px; }
+    .eq-c-br { bottom: 5px; right: 6px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-radius: 0 0 3px 0; }
+    .eq-var { color: #38bdf8; font-style: italic; text-shadow: 0 0 12px rgba(56, 189, 248, 0.7); }
+    .eq-op { color: #fbbf24; margin: 0 0.1em; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
+    .eq-qmark {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 0.28em; margin-left: 0.1em;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #020617; border-radius: 7px; font-weight: 900;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.75);
+      line-height: 1.08;
+    }
+    .eq-sep {
+      display: inline-block; width: 2px; height: 0.9em; vertical-align: middle;
+      background: linear-gradient(180deg, transparent, rgba(56,189,248,0.8), transparent);
+      margin: 0 0.42em;
+    }
+    @keyframes eq-snap {
+      0% { transform: scale(0.92) translateY(-4px); opacity: 0.4; }
+      70% { transform: scale(1.02) translateY(0); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .eq-snap-in { animation: eq-snap 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
 <body class="flex flex-col items-center justify-between">
@@ -450,8 +509,10 @@
             <span class="anime-unskew block">SẴN SÀNG</span>
           </span>
         </div>
-        <div class="chamfer-plate px-6 sm:px-12 py-1.5 sm:py-2.5 bg-slate-950/82 backdrop-blur-md border-y-2 border-cyan-400/70 shadow-[0_8px_32px_rgba(0,0,0,0.85)] max-w-full">
-          <div id="questionText" class="font-mono-num text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,229,255,0.55)] leading-snug text-center">
+        <div id="eqHudBox" class="eq-hud-frame px-5 sm:px-10 py-2 sm:py-3 max-w-[96vw]">
+          <span class="eq-corner eq-c-tl"></span><span class="eq-corner eq-c-tr"></span>
+          <span class="eq-corner eq-c-bl"></span><span class="eq-corner eq-c-br"></span>
+          <div id="questionText" class="relative z-10 font-mono-num text-xl sm:text-3xl md:text-4xl font-extrabold tracking-wide text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] leading-snug text-center">
             Sẵn sàng...
           </div>
         </div>
@@ -3635,7 +3696,42 @@
         if (pop) { el.combatBanner.classList.remove('pop-in'); void el.combatBanner.offsetWidth; el.combatBanner.classList.add('pop-in'); }
       }
       function setCategoryTag(text) { el.categoryTag.innerHTML = `<span class="anime-unskew block">${text}</span>`; }
+      function renderQuestionText(raw) {
+        if (!el.questionText) return;
+        const s = String(raw || '');
+        if (s === '⚔️' || s.startsWith('Sẵn sàng')) {
+          renderQuestionText(s);
+          return;
+        }
+        // Escape HTML first, then color-code variables, operators, commas (system divider), and ? badge!
+        let h = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        h = h.replace(/\s*,\s*/g, '<span class="eq-sep"></span>');
+        h = h.replace(/([+\-×÷=→⇒])/g, '<span class="eq-op">$1</span>');
+        h = h.replace(/\b([xyabn])\b/g, '<span class="eq-var">$1</span>');
+        h = h.replace(/\?/g, '<span class="eq-qmark">?</span>');
+        el.questionText.innerHTML = h;
+        const box = document.getElementById('eqHudBox');
+        if (box) {
+          box.classList.remove('eq-snap-in');
+          void box.offsetWidth;
+          box.classList.add('eq-snap-in');
+        }
+      }
+
       function setDiffTag(diff) {
+        const box = document.getElementById('eqHudBox');
+        if (box) {
+          if (diff === 'hard') {
+            box.style.borderColor = 'rgba(255, 42, 95, 0.85)';
+            box.style.boxShadow = '0 14px 38px rgba(0,0,0,0.82), 0 0 30px rgba(255,42,95,0.32), inset 0 1px 0 rgba(255,255,255,0.22)';
+          } else if (diff === 'medium') {
+            box.style.borderColor = 'rgba(251, 191, 36, 0.82)';
+            box.style.boxShadow = '0 14px 38px rgba(0,0,0,0.82), 0 0 28px rgba(251,191,36,0.26), inset 0 1px 0 rgba(255,255,255,0.22)';
+          } else {
+            box.style.borderColor = 'rgba(56, 189, 248, 0.78)';
+            box.style.boxShadow = '0 14px 38px rgba(0,0,0,0.82), 0 0 28px rgba(0,229,255,0.25), inset 0 1px 0 rgba(255,255,255,0.22)';
+          }
+        }
         if (diff === 'hard') {
           el.diffTag.textContent = 'KHUNG KHÓ';
           el.diffTag.className = 'px-2 py-0.5 rounded text-[10px] font-anime font-bold uppercase tracking-wider bg-rose-500/25 text-rose-200 border border-rose-400/80';
@@ -3820,7 +3916,7 @@
         el.practiceHintBox.classList.add('hidden');
         el.roundTag.textContent = `HIỆP ${state.roundNum}`;
         setCategoryTag('CHUẨN BỊ...');
-        el.questionText.textContent = '⚔️';
+        renderQuestionText('⚔️');
         el.questionTimerBar.style.width = '100%';
         setBotTypingDots(0, state.gameMode === 'practice' ? 'Sẵn sàng đỡ đòn' : 'Tập trung...');
         updateHud();
@@ -3844,7 +3940,7 @@
           Sound.draw();
           setDiffTag(state.currentQuestion.diff);
           setCategoryTag(state.currentQuestion.category);
-          el.questionText.textContent = state.currentQuestion.text;
+          renderQuestionText(state.currentQuestion.text);
           setBanner('<span class="px-3 py-0.5 rounded-full bg-slate-950/80 border border-slate-700/70 text-[11px] text-slate-200">Nhanh &lt;3.0s = Tuyệt kỹ Mạnh • &lt;4.8s = Thường • &gt;4.8s = Nhẹ</span>', false);
           updateHud();
 
@@ -3950,7 +4046,7 @@
         Sound.clash(); triggerShake(true);
         startBeamStruggleVisual();
         setDiffTag('hard'); setCategoryTag('⚡ ĐẤU CHƯỞNG!');
-        el.questionText.textContent = state.currentQuestion.text;
+        renderQuestionText(state.currentQuestion.text);
         setBanner(`<span class="px-3 py-0.5 rounded-full bg-amber-500/35 border border-amber-300 font-anime italic text-amber-100 text-xs font-bold">💥 ĐẤU CHƯỞNG (${diffMs}ms)! GIẢI NHANH ĐỂ ĐẨY VỠ CHIÊU ĐỐI THỦ!</span>`);
         setBotTypingDots(1, 'Đang đẩy chưởng!');
         updateHud();
@@ -5074,13 +5170,13 @@
             state.roundNum = msg.roundNum; state.phase = 'PREPARE';
             state.playerInput = ''; state.playerExposed = false; state.botExposed = false;
             el.roundTag.textContent = `HIỆP ${msg.roundNum}`; setCategoryTag('CHUẨN BỊ...');
-            el.questionText.textContent = '⚔️'; el.questionTimerBar.style.width = '100%';
+            renderQuestionText('⚔️'); el.questionTimerBar.style.width = '100%';
             setBotTypingDots(0, 'Tập trung...'); updateHud(); return;
           }
           if (msg.type === 'question_push') {
             state.phase = 'ACTIVE'; state.questionStartAt = performance.now();
             Sound.draw(); setDiffTag(msg.diff); setCategoryTag(msg.category);
-            el.questionText.textContent = msg.text; setBotTypingDots(0, 'Đang nhẩm...'); updateHud();
+            renderQuestionText(msg.text); setBotTypingDots(0, 'Đang nhẩm...'); updateHud();
             const limit = msg.timeLimitMs || 9000;
             const tick = () => {
               if (state.phase !== 'ACTIVE') return;
@@ -5121,7 +5217,7 @@
             Sound.clash(); triggerShake(true);
             startBeamStruggleVisual();
             setDiffTag('hard'); setCategoryTag('⚡ ĐẤU CHƯỞNG!');
-            el.questionText.textContent = msg.text;
+            renderQuestionText(msg.text);
             setBanner(`<span class="px-3 py-0.5 rounded-full bg-amber-500/35 border border-amber-300 font-anime italic text-amber-100 text-xs font-bold">💥 ĐẤU CHƯỞNG (${msg.diffMs}ms)! GIẢI NHANH ĐỂ ĐẨY VỠ CHIÊU ĐỐI THỦ!</span>`);
             updateHud();
             const limit = msg.timeLimitMs || 4500;
@@ -5858,7 +5954,7 @@
         Sound.draw();
         setDiffTag(diff);
         setCategoryTag(state.coop.challenge ? state.coop.challenge.tag : state.currentQuestion.category);
-        el.questionText.textContent = state.currentQuestion.text;
+        renderQuestionText(state.currentQuestion.text);
         updateHud();
       }
 
