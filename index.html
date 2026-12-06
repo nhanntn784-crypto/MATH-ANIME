@@ -3656,36 +3656,66 @@
                 hr.style.filter = `drop-shadow(0 0 38px ${rCh.primary})`;
               }
             }
-          };
-          const showInfo = (ch) => {
-            if (!el.homePassiveText || !ch) return;
-            updateMenuHeroWings(ch);
+          }
+          if (el.homePassiveText) {
             el.homePassiveText.innerHTML = `
               <div class="flex items-center justify-between gap-2 mb-0.5">
-                <strong class="text-cyan-300 font-anime italic uppercase">${ch.name}</strong>
+                <strong class="font-anime italic uppercase" style="color:${ch.primary}">${ch.name}</strong>
                 <span class="text-[10px] text-slate-400">Thường: <b class="text-sky-300">${ch.moves.normal.name}</b> • Mạnh: <b class="text-amber-300">${ch.moves.heavy.name}</b></span>
               </div>
               <div><strong class="text-amber-300">Nội tại:</strong> ${ch.passive}</div>
               <div class="text-rose-200 mt-0.5"><strong class="text-rose-400">⚡ ${ch.rageDesc}</strong></div>
             `;
-          };
-          const onHover = () => { showInfo(c); if (typeof setPreviewFighter === 'function') setPreviewFighter(c.id); };
-          btn.addEventListener('mouseenter', onHover);
-          btn.addEventListener('pointerenter', onHover);
-          btn.addEventListener('click', () => {
-            profile.favoriteChar = c.id;
-            state.playerCharId = c.id;
-            saveProfile();
-            renderMainMenu();
-            if (typeof setPreviewFighter === 'function') setPreviewFighter(c.id, true);
-          });
+          }
+        };
+
+        el.homeCharGrid.innerHTML = '';
+        CHAR_LIST.forEach(c => {
+          const active = c.id === state.playerCharId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.char = c.id;
+          btn.className = `group relative aspect-square chamfer-btn overflow-hidden transition-all duration-150 ${active ? 'scale-[1.04]' : 'hover:scale-[1.04]'}`;
+          btn.style.border = `2px solid ${active ? c.primary : 'rgba(71, 85, 105, 0.85)'}`;
+          btn.style.boxShadow = active ? `0 0 22px ${c.primary}88, inset 0 0 12px ${c.primary}44` : '0 4px 12px rgba(0,0,0,0.5)';
+          btn.innerHTML = `
+            <img src="${ASSETS.portraits[c.id]}" alt="${c.name}" class="pointer-events-none w-full h-full object-cover object-top scale-105 group-hover:scale-115 transition-transform duration-200" />
+            <span class="pointer-events-none absolute top-1 left-1 w-5 h-5 rounded-md bg-slate-950/85 border border-white/25 flex items-center justify-center text-[10px] shadow">${CHAR_BADGES[c.id] || '⚡'}</span>
+            ${active ? '<span class="pointer-events-none absolute top-1 right-1 px-1 py-0.5 rounded bg-cyan-400 text-slate-950 font-anime font-black text-[8px] leading-none shadow">PICK</span>' : ''}
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent pt-3.5 pb-1 px-1 text-center">
+              <span class="block font-anime italic text-[9px] sm:text-[10px] font-extrabold text-white truncate drop-shadow">${c.name}</span>
+            </div>
+          `;
           el.homeCharGrid.appendChild(btn);
         });
-        el.homeCharGrid.onmouseleave = () => {
-          const cur = CHARACTERS[state.playerCharId];
-          if (cur) {
-            if (typeof setPreviewFighter === 'function') setPreviewFighter(cur.id);
+
+        // 100% Bulletproof Delegated Hover & Click on Grid (zero sticking across all 10 cards!)
+        let lastHoverChar = '';
+        const handleGridHover = (e) => {
+          const btn = e.target.closest('button[data-char]');
+          if (!btn) return;
+          const cid = btn.dataset.char;
+          if (cid && cid !== lastHoverChar && CHARACTERS[cid]) {
+            lastHoverChar = cid;
+            showFighterInfo(CHARACTERS[cid]);
           }
+        };
+        el.homeCharGrid.onmouseover = handleGridHover;
+        el.homeCharGrid.onpointerover = handleGridHover;
+        el.homeCharGrid.onmouseleave = () => {
+          lastHoverChar = '';
+          if (CHARACTERS[state.playerCharId]) showFighterInfo(CHARACTERS[state.playerCharId]);
+        };
+        el.homeCharGrid.onclick = (e) => {
+          const btn = e.target.closest('button[data-char]');
+          if (!btn) return;
+          const cid = btn.dataset.char;
+          if (!CHARACTERS[cid]) return;
+          profile.favoriteChar = cid;
+          state.playerCharId = cid;
+          saveProfile();
+          renderMainMenu();
+          if (typeof setPreviewFighter === 'function') setPreviewFighter(cid, true);
         };
         const selC = CHARACTERS[state.playerCharId];
         if (selC && typeof setPreviewFighter === 'function') setPreviewFighter(selC.id);
@@ -5879,8 +5909,8 @@
       });
 
       window.addEventListener('resize', resizeArenaCanvas);
-      window.addEventListener('load', () => {
-        // ===================== COMPLETE CO-OP ANIME VILLAIN BOSS RAID ENGINE (AI ALLY + 2P FIREBASE!) =====================
+
+      // ===================== COMPLETE CO-OP ANIME VILLAIN BOSS RAID ENGINE (AI ALLY + 2P FIREBASE!) =====================
       let selectedCoopBossId = 'kaido';
       let coopTimers = { clock: null, bossAtk: null, aiAlly: null, challenge: null };
       let coopFbRoomRef = null, coopFbEvRef = null, coopFbActRef = null;
@@ -6534,7 +6564,8 @@
         setPreviewFighter(previewCharId, true);
       });
 
-      loadProfile();
+      window.addEventListener('load', () => {
+        loadProfile();
         preloadAllSprites();
         Sound.preloadVoices();
         Sound.preloadBgm();
