@@ -40,12 +40,14 @@
     }
     .safe-top { padding-top: max(6px, env(safe-area-inset-top)); }
     .safe-bottom { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     @media (max-width: 767px) {
       input[type="text"] { font-size: 16px !important; }
-      .num-key { height: 2.65rem !important; font-size: 1.25rem !important; }
+      .num-key { height: 2.75rem !important; font-size: 1.3rem !important; }
+      .eq-hud-frame { padding-left: 0.9rem !important; padding-right: 0.9rem !important; }
     }
     @media (max-height: 700px) and (max-width: 767px) {
-      .num-key { height: 2.3rem !important; font-size: 1.15rem !important; }
+      .num-key { height: 2.35rem !important; font-size: 1.15rem !important; }
     }
     body {
       font-family: 'Be Vietnam Pro', system-ui, sans-serif;
@@ -260,7 +262,7 @@
 <body class="flex flex-col items-center justify-between">
 
   <!-- ===================== SCREEN 1: CENTERED FULLSCREEN MAIN MENU ===================== -->
-  <div id="mainMenuScreen" class="fixed inset-0 z-20 w-screen h-[100dvh] overflow-y-auto lg:overflow-hidden flex items-center justify-center p-3 sm:p-5">
+  <div id="mainMenuScreen" class="fixed inset-0 z-20 w-screen h-[100dvh] overflow-y-auto no-scrollbar lg:overflow-hidden flex items-start sm:items-center justify-center p-2.5 sm:p-5 py-4">
     <!-- Hero Arena Backdrop + Giant Left/Right Anime Character Wings -->
     <div id="menuBackdrop" class="fixed inset-0 bg-cover bg-center opacity-65 pointer-events-none"></div>
     <div class="fixed inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/45 to-slate-950/90 pointer-events-none"></div>
@@ -286,7 +288,7 @@
       </div>
 
       <!-- Player Rank Profile Card with Change Avatar Button -->
-      <div class="anime-panel rounded-2xl p-3 sm:p-3.5 border-cyan-500/45 flex items-center justify-between gap-2.5">
+      <div class="anime-panel rounded-2xl p-2.5 sm:p-3.5 border-cyan-500/45 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <button id="btnChangeAvatar" type="button" title="Thay đổi Avatar cá nhân" class="group relative shrink-0 focus:outline-none">
             <img id="menuAvatarImg" src="" alt="Avatar" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border-2 border-cyan-400 shadow-[0_0_16px_rgba(0,229,255,0.45)] group-hover:brightness-110 transition" />
@@ -411,7 +413,7 @@
           <button id="btnPracticeSkip" type="button" class="hidden chamfer-btn px-2.5 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-slate-200 text-xs font-anime font-bold uppercase transition">
             Đổi câu ↻
           </button>
-          <div id="emoteStrip" class="flex items-center gap-1">
+          <div id="emoteStrip" class="hidden sm:flex items-center gap-1">
             <button type="button" data-emote="🔥" class="emote-btn px-1.5 py-1 rounded bg-slate-950/85 hover:bg-slate-800 border border-slate-700 text-xs transition active:scale-90">🔥</button>
             <button type="button" data-emote="😎" class="emote-btn px-1.5 py-1 rounded bg-slate-950/85 hover:bg-slate-800 border border-slate-700 text-xs transition active:scale-90">😎</button>
             <button type="button" data-emote="😱" class="emote-btn px-1.5 py-1 rounded bg-slate-950/85 hover:bg-slate-800 border border-slate-700 text-xs transition active:scale-90">😱</button>
@@ -516,7 +518,7 @@
         <div id="eqHudBox" class="eq-hud-frame px-5 sm:px-8 pt-1.5 sm:pt-2 pb-2.5 sm:pb-3 max-w-[92vw] overflow-hidden">
           <span class="eq-corner eq-c-tl"></span><span class="eq-corner eq-c-tr"></span>
           <span class="eq-corner eq-c-bl"></span><span class="eq-corner eq-c-br"></span>
-          <div id="questionText" class="relative z-10 font-mono-num text-lg sm:text-2xl md:text-3xl font-extrabold tracking-wide text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] leading-snug text-center">
+          <div id="questionText" class="relative z-10 font-mono-num text-base sm:text-2xl md:text-3xl font-extrabold tracking-wide text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] leading-snug text-center break-words">
             Sẵn sàng...
           </div>
           <div class="absolute inset-x-0 bottom-0 h-1 bg-slate-900/90">
@@ -593,27 +595,27 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden">
+      <div class="flex flex-col md:grid md:grid-cols-12 gap-2.5 sm:gap-3 flex-1 min-h-0 overflow-hidden">
         <!-- LEFT (8 cols): Scrollable Full-Body Square Model Cards (Hidden Scrollbar!) + Info + Always-Visible Confirm -->
-        <div class="md:col-span-8 flex flex-col gap-2 min-h-0 overflow-hidden">
+        <div class="order-2 md:order-1 md:col-span-8 flex-1 flex flex-col gap-2 min-h-0 overflow-hidden">
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-cfilter="all" class="cfilter-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase bg-cyan-500/25 text-cyan-200 border border-cyan-400">⚡ Tất cả (20)</button>
             <button type="button" data-cfilter="male" class="cfilter-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase bg-slate-900 text-slate-400 border border-slate-700">🔥 Nam (10)</button>
             <button type="button" data-cfilter="female" class="cfilter-btn chamfer-btn px-2.5 py-1 text-[10px] font-anime font-bold uppercase bg-slate-900 text-slate-400 border border-slate-700">🌸 Nữ (10)</button>
           </div>
           <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar">
-            <div id="homeCharGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 p-1"></div>
+            <div id="homeCharGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 p-0.5"></div>
           </div>
 
-          <div id="homePassiveText" class="shrink-0 text-[11px] sm:text-xs text-amber-200/95 bg-slate-950/90 border border-amber-500/40 rounded-xl px-3 py-2 font-medium leading-snug min-h-[60px] flex flex-col justify-center"></div>
+          <div id="homePassiveText" class="shrink-0 text-[10px] sm:text-xs text-amber-200/95 bg-slate-950/90 border border-amber-500/40 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 font-medium leading-snug min-h-[52px] sm:min-h-[60px] flex flex-col justify-center"></div>
 
-          <button id="btnConfirmFighterSelect" type="button" class="strike-btn anime-btn-sheen chamfer-btn w-full py-2.5 font-anime italic font-bold text-slate-950 text-base uppercase tracking-wider shrink-0">
+          <button id="btnConfirmFighterSelect" type="button" class="strike-btn anime-btn-sheen chamfer-btn w-full py-2.5 font-anime italic font-bold text-slate-950 text-sm sm:text-base uppercase tracking-wider shrink-0">
             ⚔️ XÁC NHẬN & CHIẾN NGAY →
           </button>
         </div>
 
-        <!-- RIGHT (4 cols): LIVE 60 FPS ANIMATED 2D CHARACTER SHOWCASE -->
-        <div class="md:col-span-4 relative rounded-2xl bg-gradient-to-b from-slate-900/95 via-slate-950 to-slate-950 border-2 border-cyan-500/45 overflow-hidden flex flex-col justify-between min-h-[240px] md:min-h-[380px]">
+        <!-- RIGHT (4 cols, compact top banner on Mobile!): LIVE 60 FPS ANIMATED 2D CHARACTER SHOWCASE -->
+        <div class="order-1 md:order-2 shrink-0 h-[145px] md:h-auto md:col-span-4 relative rounded-2xl bg-gradient-to-b from-slate-900/95 via-slate-950 to-slate-950 border-2 border-cyan-500/45 overflow-hidden flex flex-col justify-between md:min-h-[380px]">
           <canvas id="fighterPreviewCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
           <div class="relative z-20 flex items-center justify-between p-2.5">
             <span id="previewBadgeName" class="anime-skew px-3 py-0.5 bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 font-anime italic font-bold text-xs uppercase shadow">
@@ -909,13 +911,12 @@
       <div class="mb-3">
         <label class="block text-[11px] font-anime uppercase tracking-wider text-slate-400 mb-1.5">Chọn chuyên đề toán</label>
         <div id="practiceTopicGrid" class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-topic="all" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-emerald-500/20 border-emerald-400 text-emerald-200">Tất cả chuyên đề</button>
-          <button type="button" data-topic="arith" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">Tứ phép tính nhanh</button>
-          <button type="button" data-topic="frac_pct" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">Phân số &amp; Phần trăm</button>
-          <button type="button" data-topic="power_log" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">Lũy thừa, Căn &amp; Log</button>
-          <button type="button" data-topic="algebra" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">Hệ PT &amp; Đại số</button>
-          <button type="button" data-topic="geom_comb" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">Hình học &amp; Tổ hợp</button>
-          <button type="button" data-topic="num_theory" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300 col-span-2">Số học (ƯCLN, BCNN, Dư, Tận cùng)</button>
+          <button type="button" data-topic="all" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-emerald-500/20 border-emerald-400 text-emerald-200">⚡ Tất cả (Nhẩm &amp; Logic)</button>
+          <button type="button" data-topic="arith" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">➕ Tứ phép tính &amp; Ngoặc</button>
+          <button type="button" data-topic="logic" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">🧠 Logic &amp; Dãy số IQ</button>
+          <button type="button" data-topic="balance" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">⚖️ Cân bằng 2 vế &amp; Tìm ?</button>
+          <button type="button" data-topic="tricks" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">🚀 Mẹo tính nhẩm siêu tốc</button>
+          <button type="button" data-topic="frac_pct" class="ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300">📊 Phần trăm &amp; Phân số đẹp</button>
         </div>
       </div>
 
@@ -1488,36 +1489,7 @@
       }
 
       function generateOnlineEasyQuestion() {
-        // Dễ: Cộng trừ nhân chia + Chu vi, Diện tích tam giác + Hình chữ nhật/vuông + Trung bình cộng + Đổi đơn vị!
-        const roll = Math.random();
-        if (roll < 0.28) {
-          if (Math.random() < 0.5) {
-            const a = randInt(5, 18), b = randInt(5, 18), c = randInt(Math.abs(a - b) + 2, a + b - 2);
-            return { text: `Tam giác 3 cạnh ${a}, ${b}, ${c} → Chu vi = ?`, answer: a + b + c, diff: 'easy', category: 'CHU VI TAM GIÁC', hint: `Chu vi = ${a} + ${b} + ${c} = ${a + b + c}` };
-          } else {
-            const base = randInt(4, 16) * 2, h = randInt(3, 14);
-            return { text: `Tam giác đáy ${base}, cao ${h} → S = ?`, answer: (base * h) / 2, diff: 'easy', category: 'DIỆN TÍCH TAM GIÁC', hint: `S = (${base} × ${h}) ÷ 2 = ${(base * h) / 2}` };
-          }
-        }
-        if (roll < 0.44) {
-          const g = randInt(0, 2);
-          if (g === 0) {
-            const d = randInt(6, 16), r = randInt(3, d - 1);
-            return { text: `Hình chữ nhật dài ${d}, rộng ${r} → Chu vi = ?`, answer: (d + r) * 2, diff: 'easy', category: 'CHU VI HCN', hint: `Chu vi = (${d} + ${r}) × 2 = ${(d + r) * 2}.` };
-          }
-          if (g === 1) {
-            const m = randInt(8, 28), d = randInt(2, 10);
-            return { text: `Trung bình cộng của ${m - d} và ${m + d} = ?`, answer: m, diff: 'easy', category: 'TRUNG BÌNH CỘNG', hint: `(${m - d} + ${m + d}) ÷ 2 = ${m}.` };
-          }
-          const h = randInt(2, 6), extra = pick([10, 15, 20, 30, 45]);
-          return { text: `${h} giờ ${extra} phút = ? phút`, answer: h * 60 + extra, diff: 'easy', category: 'ĐỔI ĐƠN VỊ', hint: `${h} × 60 + ${extra} = ${h * 60 + extra} phút.` };
-        }
-        const op = randInt(0, 3);
-        if (op === 0) { const a = randInt(12, 68), b = randInt(9, 49); return { text: `${a} + ${b} = ?`, answer: a + b, diff: 'easy', category: 'CỘNG NHẨM', hint: `${a} + ${b} = ${a + b}.` }; }
-        if (op === 1) { const a = randInt(35, 95), b = randInt(12, a - 5); return { text: `${a} − ${b} = ?`, answer: a - b, diff: 'easy', category: 'TRỪ NHẨM', hint: `${a} − ${b} = ${a - b}.` }; }
-        if (op === 2) { const a = randInt(4, 12), b = randInt(3, 12); return { text: `${a} × ${b} = ?`, answer: a * b, diff: 'easy', category: 'NHÂN NHẨM', hint: `${a} × ${b} = ${a * b}.` }; }
-        const b = randInt(3, 12), ans = randInt(3, 12);
-        return { text: `${b * ans} ÷ ${b} = ?`, answer: ans, diff: 'easy', category: 'CHIA NHẨM', hint: `Vì ${b} × ${ans} = ${b * ans} nên đáp án là ${ans}.` };
+        return generateQuestion('easy', 1, pick(['arith', 'arith', 'logic', 'balance', 'tricks', 'frac_pct']));
       }
 
       function generateOnlineQuestion(diffMode, rankTier, diffCycle, forceHard) {
@@ -1538,189 +1510,299 @@
         return ['easy', 'easy', ...tail]; // 4 easy, 2 medium, 1 hard
       }
 
+      // ===================== SPEED MENTAL MATH & LOGIC IQ QUESTION BANK (v61) =====================
       function generateQuestion(diff = 'easy', rankTier = 1, topic = 'all') {
-        const scale = Math.max(0, Math.min(5, rankTier));
+        const scale = Math.max(0, Math.min(5, rankTier || 0));
         const topicsByDiff = {
-          easy:   ['arith', 'frac_pct', 'geom_comb', 'algebra', 'num_theory'],
-          medium: ['arith', 'frac_pct', 'power_log', 'algebra', 'geom_comb', 'num_theory'],
-          hard:   ['power_log', 'algebra', 'geom_comb', 'num_theory', 'frac_pct', 'arith']
+          easy:   ['arith', 'arith', 'logic', 'balance', 'tricks', 'frac_pct'],
+          medium: ['arith', 'logic', 'logic', 'balance', 'tricks', 'frac_pct'],
+          hard:   ['arith', 'logic', 'logic', 'balance', 'tricks', 'frac_pct']
         };
-        const chosenTopic = topic === 'all' ? pick(topicsByDiff[diff] || topicsByDiff.easy) : topic;
+        const validTopics = new Set(['arith', 'logic', 'balance', 'tricks', 'frac_pct']);
+        const chosenTopic = (topic === 'all' || !validTopics.has(topic))
+          ? pick(topicsByDiff[diff] || topicsByDiff.easy)
+          : topic;
 
-        // 1. Tứ phép tính, Thứ tự phép tính, Trung bình cộng & Chuyển động
+        // ==================== 1. TỨ PHÉP TÍNH & THỨ TỰ PHÉP TÍNH ====================
         if (chosenTopic === 'arith') {
           if (diff === 'easy') {
-            const t = randInt(1, 6);
-            if (t === 1) { const a = randInt(14 + scale * 4, 48 + scale * 8), b = randInt(9 + scale * 3, 38 + scale * 6); return { text: `${a} + ${b} = ?`, answer: a + b, category: 'CỘNG NHẨM', diff, hint: `Cộng hàng chục rồi hàng đơn vị: ${a} + ${b} = ${a + b}.` }; }
-            if (t === 2) { const b = randInt(8 + scale * 2, 34 + scale * 5), a = b + randInt(12, 52 + scale * 6); return { text: `${a} − ${b} = ?`, answer: a - b, category: 'TRỪ NHẨM', diff, hint: `Lấy ${a} trừ ${b} = ${a - b}.` }; }
-            if (t === 3) { const a = randInt(4, 12 + scale), b = randInt(3, 9 + Math.floor(scale / 2)); return { text: `${a} × ${b} = ?`, answer: a * b, category: 'NHÂN NHẨM', diff, hint: `Bảng nhân: ${a} × ${b} = ${a * b}.` }; }
-            if (t === 4) { const a = randInt(3, 10 + Math.floor(scale / 2)), b = randInt(4, 12 + scale); return { text: `${a * b} ÷ ${a} = ?`, answer: b, category: 'CHIA NHẨM', diff, hint: `Vì ${a} × ${b} = ${a * b} nên đáp án là ${b}.` }; }
-            if (t === 5) { const mid = randInt(10, 30 + scale * 4), d = randInt(2, 9); return { text: `Trung bình cộng của ${mid - d}, ${mid}, ${mid + d} = ?`, answer: mid, category: 'TRUNG BÌNH CỘNG', diff, hint: `3 số cách đều nhau nên trung bình cộng chính là số ở giữa: ${mid}.` }; }
-            const h = randInt(2, 5), m = pick([10, 15, 20, 30, 45]);
-            return { text: `${h} giờ ${m} phút = ? phút`, answer: h * 60 + m, category: 'ĐỔI ĐƠN VỊ', diff, hint: `${h} giờ = ${h * 60} phút, cộng ${m} phút = ${h * 60 + m} phút.` };
+            const t = randInt(1, 5);
+            if (t === 1) {
+              const a = randInt(14 + scale * 3, 56 + scale * 6), b = randInt(9 + scale * 2, 39 + scale * 5);
+              return { text: `${a} + ${b} = ?`, answer: a + b, category: 'CỘNG NHẨM', diff, hint: `Cộng hàng chục trước rồi hàng đơn vị: ${a} + ${b} = ${a + b}.` };
+            }
+            if (t === 2) {
+              const b = randInt(9 + scale * 2, 36 + scale * 4), a = b + randInt(12, 54 + scale * 5);
+              return { text: `${a} − ${b} = ?`, answer: a - b, category: 'TRỪ NHẨM', diff, hint: `Lấy ${a} trừ ${b} = ${a - b}.` };
+            }
+            if (t === 3) {
+              const a = randInt(4, 12 + Math.floor(scale / 2)), b = randInt(3, 9 + Math.floor(scale / 2));
+              return { text: `${a} × ${b} = ?`, answer: a * b, category: 'NHÂN NHẨM', diff, hint: `Nhẩm nhanh: ${a} × ${b} = ${a * b}.` };
+            }
+            if (t === 4) {
+              const a = randInt(3, 9 + Math.floor(scale / 2)), b = randInt(4, 12 + Math.floor(scale / 2));
+              return { text: `${a * b} ÷ ${a} = ?`, answer: b, category: 'CHIA NHẨM', diff, hint: `Vì ${a} × ${b} = ${a * b} nên đáp án là ${b}.` };
+            }
+            const a = randInt(15, 38), b = randInt(10, 26), c = randInt(6, a + b - 8);
+            return { text: `${a} + ${b} − ${c} = ?`, answer: a + b - c, category: 'NHẨM 3 SỐ', diff, hint: `${a} + ${b} = ${a + b}, trừ ${c} = ${a + b - c}.` };
           }
           if (diff === 'medium') {
             const t = randInt(1, 4);
-            if (t === 1) { const a = randInt(8, 24 + scale * 3), b = randInt(3, 9 + scale), c = randInt(2, 8); return { text: `${a} + ${b} × ${c} = ?`, answer: a + b * c, category: 'THỨ TỰ PHÉP TÍNH', diff, hint: `Nhân trước cộng sau: ${b} × ${c} = ${b * c}, cộng ${a} = ${a + b * c}.` }; }
-            if (t === 2) { const a = randInt(5, 16), b = randInt(4, 14), c = randInt(3, 8); return { text: `(${a} + ${b}) × ${c} = ?`, answer: (a + b) * c, category: 'BIỂU THỨC NGOẶC', diff, hint: `Tính trong ngoặc trước: ${a} + ${b} = ${a + b}, nhân ${c} = ${(a + b) * c}.` }; }
-            if (t === 3) { const v = pick([30, 40, 45, 50, 60, 75]), tm = randInt(2, 5); return { text: `Xe chạy ${v} km/h trong ${tm} giờ → Quãng đường (km)?`, answer: v * tm, category: 'TOÁN CHUYỂN ĐỘNG', diff, hint: `Quãng đường S = v × t = ${v} × ${tm} = ${v * tm} km.` }; }
-            const a = randInt(6, 15), d = randInt(3, 9);
-            return { text: `Tìm số tiếp theo: ${a}, ${a + d}, ${a + 2 * d}, ${a + 3 * d}, ?`, answer: a + 4 * d, category: 'QUY LUẬT DÃY SỐ', diff, hint: `Mỗi số tăng thêm ${d}: ${a + 3 * d} + ${d} = ${a + 4 * d}.` };
+            if (t === 1) {
+              const a = randInt(9, 28 + scale * 2), b = randInt(4, 9 + Math.floor(scale / 2)), c = randInt(3, 9);
+              return { text: `${a} + ${b} × ${c} = ?`, answer: a + b * c, category: 'THỨ TỰ PHÉP TÍNH', diff, hint: `Nhân trước cộng sau: ${b} × ${c} = ${b * c}, cộng ${a} = ${a + b * c}.` };
+            }
+            if (t === 2) {
+              const b = randInt(5, 11), c = randInt(4, 9), a = randInt(8, b * c - 6);
+              return { text: `${b} × ${c} − ${a} = ?`, answer: b * c - a, category: 'THỨ TỰ PHÉP TÍNH', diff, hint: `Nhân trước: ${b} × ${c} = ${b * c}, trừ ${a} = ${b * c - a}.` };
+            }
+            if (t === 3) {
+              const a = randInt(6, 17), b = randInt(4, 13), c = randInt(3, 8);
+              return { text: `(${a} + ${b}) × ${c} = ?`, answer: (a + b) * c, category: 'BIỂU THỨC NGOẶC', diff, hint: `Trong ngoặc trước: ${a} + ${b} = ${a + b}, nhân ${c} = ${(a + b) * c}.` };
+            }
+            const d = randInt(3, 9), q = randInt(4, 11), sub = randInt(8, 22);
+            const total = d * q + sub;
+            return { text: `(${total} − ${sub}) ÷ ${d} = ?`, answer: q, category: 'BIỂU THỨC NGOẶC', diff, hint: `${total} − ${sub} = ${d * q}, chia ${d} = ${q}.` };
           }
-          // Hard arith: absolute value, telescoping sum, or product diff
-          const t = randInt(1, 3);
-          if (t === 1) { const a = randInt(12, 26), b = randInt(4, 11), c = randInt(3, 7), d = randInt(5, 18); const ans = Math.abs(b - a) * c - d; return { text: `|${b} − ${a}| × ${c} − ${d} = ?`, answer: ans, category: 'GIÁ TRỊ TUYỆT ĐỐI', diff, hint: `|${b} − ${a}| = ${Math.abs(b - a)}, nhân ${c} = ${Math.abs(b - a) * c}, trừ ${d} = ${ans}.` }; }
-          if (t === 2) { const n = randInt(8, 16 + scale); const ans = (n * (n + 1)) / 2; return { text: `Tổng 1 + 2 + 3 + ... + ${n} = ?`, answer: ans, category: 'TỔNG DÃY SỐ', diff, hint: `Công thức n(n+1)÷2 = ${n} × ${n + 1} ÷ 2 = ${ans}.` }; }
-          const a = randInt(12, 24), b = randInt(6, 11);
-          return { text: `${a} × ${b} − ${b} × ${a - 5} = ?`, answer: b * 5, category: 'TÍNH NHANH PHÂN PHỐI', diff, hint: `Đặt ${b} làm thừa số chung: ${b} × (${a} − ${a - 5}) = ${b} × 5 = ${b * 5}.` };
+          // Hard arith: crisp 2-3 step mental calculation (no heavy formulas!)
+          const t = randInt(1, 4);
+          if (t === 1) {
+            const a = randInt(8, 16), b = randInt(4, 11), c = randInt(9, 15), d = randInt(3, c - 3);
+            const ans = (a + b) * (c - d);
+            return { text: `(${a} + ${b}) × (${c} − ${d}) = ?`, answer: ans, category: 'NHẨM 2 NGOẶC', diff, hint: `${a} + ${b} = ${a + b} và ${c} − ${d} = ${c - d} → ${a + b} × ${c - d} = ${ans}.` };
+          }
+          if (t === 2) {
+            const d = randInt(3, 8), q = randInt(4, 10), add = randInt(3, 9), mult = randInt(4, 9);
+            const ans = (q + add) * mult;
+            return { text: `(${d * q} ÷ ${d} + ${add}) × ${mult} = ?`, answer: ans, category: 'TÍNH NHANH 3 BƯỚC', diff, hint: `${d * q} ÷ ${d} = ${q}, cộng ${add} = ${q + add}, nhân ${mult} = ${ans}.` };
+          }
+          if (t === 3) {
+            const a = randInt(7, 14), b = randInt(6, 11), c = randInt(4, 9), d = randInt(3, 8);
+            const p1 = Math.max(a * b, c * d), p2 = Math.min(a * b, c * d);
+            const txt = a * b >= c * d ? `${a} × ${b} − ${c} × ${d} = ?` : `${c} × ${d} − ${a} × ${b} = ?`;
+            return { text: txt, answer: p1 - p2, category: 'HIỆU 2 TÍCH', diff, hint: `Tính từng tích: ${p1} − ${p2} = ${p1 - p2}.` };
+          }
+          const d = randInt(4, 9), q = randInt(5, 11), mult = randInt(4, 9), a = randInt(12, 28);
+          const b = d * q - a;
+          if (b > 3) {
+            return { text: `(${a} + ${b}) ÷ ${d} × ${mult} = ?`, answer: q * mult, category: 'TÍNH NHANH 3 BƯỚC', diff, hint: `${a} + ${b} = ${d * q}, chia ${d} = ${q}, nhân ${mult} = ${q * mult}.` };
+          }
+          const x1 = randInt(6, 13), y1 = randInt(5, 9), x2 = randInt(4, 9), y2 = randInt(3, 8);
+          return { text: `${x1} × ${y1} + ${x2} × ${y2} = ?`, answer: x1 * y1 + x2 * y2, category: 'TỔNG 2 TÍCH', diff, hint: `${x1 * y1} + ${x2 * y2} = ${x1 * y1 + x2 * y2}.` };
         }
 
-        // 2. Phân số & Phần trăm nhanh
-        if (chosenTopic === 'frac_pct') {
+        // ==================== 2. LOGIC & QUY LUẬT DÃY SỐ IQ ====================
+        if (chosenTopic === 'logic') {
           if (diff === 'easy') {
-            if (Math.random() < 0.5) {
-              const pct = pick([10, 20, 25, 50]);
-              const mult = pct === 25 ? 4 : pct === 20 ? 5 : pct === 10 ? 10 : 2;
-              const base = mult * randInt(3 + scale, 16 + scale * 3);
-              const ans = (base * pct) / 100;
-              return { text: `${pct}% của ${base} = ?`, answer: ans, category: 'PHẦN TRĂM NHANH', diff, hint: `${pct}% = 1/${mult}, nên lấy ${base} ÷ ${mult} = ${ans}.` };
+            const t = randInt(1, 3);
+            if (t === 1) {
+              const a = randInt(3, 18), d = randInt(3, 9);
+              return { text: `Dãy số: ${a}, ${a + d}, ${a + 2 * d}, ${a + 3 * d}, ?`, answer: a + 4 * d, category: 'QUY LUẬT DÃY SỐ', diff, hint: `Mỗi số tăng thêm ${d} → ${a + 3 * d} + ${d} = ${a + 4 * d}.` };
             }
-            const den = pick([2, 3, 4, 5]), num = randInt(1, den - 1), base = den * randInt(4 + scale, 14 + scale * 2);
-            const ans = (base / den) * num;
-            return { text: `${num}/${den} của ${base} = ?`, answer: ans, category: 'PHÂN SỐ NHANH', diff, hint: `Lấy ${base} ÷ ${den} = ${base / den}, rồi nhân ${num} = ${ans}.` };
+            if (t === 2) {
+              const d = randInt(4, 9), end = randInt(8, 22), a = end + 4 * d;
+              return { text: `Dãy số: ${a}, ${a - d}, ${a - 2 * d}, ${a - 3 * d}, ?`, answer: end, category: 'QUY LUẬT DÃY SỐ', diff, hint: `Mỗi số giảm đi ${d} → ${a - 3 * d} − ${d} = ${end}.` };
+            }
+            const a = randInt(2, 6);
+            return { text: `Dãy số: ${a}, ${a * 2}, ${a * 4}, ${a * 8}, ?`, answer: a * 16, category: 'DÃY NHÂN ĐÔI', diff, hint: `Mỗi số gấp đôi số trước → ${a * 8} × 2 = ${a * 16}.` };
           }
           if (diff === 'medium') {
-            if (Math.random() < 0.5) {
-              const pct = pick([15, 30, 40, 60, 75]), base = 20 * randInt(2 + Math.floor(scale / 2), 9 + scale);
-              const ans = (base * pct) / 100;
-              return { text: `${pct}% của ${base} = ?`, answer: ans, category: 'PHẦN TRĂM NHANH', diff, hint: `10% của ${base} là ${base / 10}, suy ra ${pct}% = ${ans}.` };
+            const t = randInt(1, 4);
+            if (t === 1) {
+              // Second-order IQ sequence: +d, +(d+2), +(d+4), +(d+6)
+              const start = randInt(2, 9), d0 = randInt(2, 5);
+              const s1 = start, s2 = s1 + d0, s3 = s2 + d0 + 2, s4 = s3 + d0 + 4, ans = s4 + d0 + 6;
+              return { text: `Quy luật IQ: ${s1}, ${s2}, ${s3}, ${s4}, ?`, answer: ans, category: 'DÃY SỐ IQ', diff, hint: `Khoảng cách tăng thêm 2 mỗi bước (+${d0}, +${d0 + 2}, +${d0 + 4}, +${d0 + 6}) → ${s4} + ${d0 + 6} = ${ans}.` };
             }
-            const pct = pick([10, 20, 25, 50]), base = 20 * randInt(3, 10 + scale);
-            const ans = base + (base * pct) / 100;
-            return { text: `${base} tăng thêm ${pct}% bằng bao nhiêu?`, answer: ans, category: 'TĂNG PHẦN TRĂM', diff, hint: `${pct}% của ${base} là ${(base * pct) / 100}, cộng ${base} = ${ans}.` };
+            if (t === 2) {
+              // Mini Fibonacci
+              const a = randInt(2, 7), b = randInt(3, 9);
+              const c = a + b, d = b + c, e = c + d;
+              return { text: `Quy luật IQ: ${a}, ${b}, ${c}, ${d}, ?`, answer: e, category: 'DÃY FIBONACCI', diff, hint: `Mỗi số bằng tổng 2 số liền trước: ${c} + ${d} = ${e}.` };
+            }
+            if (t === 3) {
+              // Alternating +a, -b
+              const s = randInt(10, 24), up = randInt(5, 9), dn = randInt(2, up - 2);
+              const s1 = s, s2 = s1 + up, s3 = s2 - dn, s4 = s3 + up, s5 = s4 - dn, ans = s5 + up;
+              return { text: `Dãy xen kẽ: ${s1}, ${s2}, ${s3}, ${s4}, ${s5}, ?`, answer: ans, category: 'LOGIC XEN KẼ', diff, hint: `Quy luật xen kẽ +${up} rồi −${dn} → ${s5} + ${up} = ${ans}.` };
+            }
+            // x2 + k
+            const k = randInt(1, 3), s1 = randInt(2, 5);
+            const s2 = s1 * 2 + k, s3 = s2 * 2 + k, ans = s3 * 2 + k;
+            return { text: `Quy luật IQ: ${s1}, ${s2}, ${s3}, ?`, answer: ans, category: 'DÃY SỐ IQ', diff, hint: `Quy luật: số sau = số trước × 2 + ${k} → ${s3} × 2 + ${k} = ${ans}.` };
           }
-          const den = pick([4, 5, 6, 8]), num = randInt(2, den - 1), base = den * randInt(8 + scale * 2, 18 + scale * 2);
-          const pct = pick([10, 20, 25]), extra = pick([20, 40, 60, 80, 100]);
-          const ans = (base / den) * num + (extra * pct) / 100;
-          return { text: `${num}/${den} của ${base} + ${pct}% của ${extra} = ?`, answer: ans, category: 'PHÂN SỐ & %', diff, hint: `${num}/${den} của ${base} = ${(base / den) * num}; ${pct}% của ${extra} = ${(extra * pct) / 100}; tổng = ${ans}.` };
+          // Hard logic IQ: 2-tier steps, n*(n+1), or fast sum-diff reasoning
+          const t = randInt(1, 4);
+          if (t === 1) {
+            const start = randInt(2, 8), step = randInt(3, 5);
+            const s1 = start, s2 = s1 + step, s3 = s2 + step * 2, s4 = s3 + step * 3, ans = s4 + step * 4;
+            return { text: `Dãy IQ 2 tầng: ${s1}, ${s2}, ${s3}, ${s4}, ?`, answer: ans, category: 'LOGIC IQ KHÓ', diff, hint: `Khoảng cách tăng dần: +${step}, +${step * 2}, +${step * 3}, +${step * 4} → ${s4} + ${step * 4} = ${ans}.` };
+          }
+          if (t === 2) {
+            // Product of consecutive integers: n*(n+1)
+            const k = randInt(1, 5);
+            const seq = [k, k + 1, k + 2, k + 3].map(n => n * (n + 1));
+            const ans = (k + 4) * (k + 5);
+            return { text: `Quy luật IQ: ${seq[0]}, ${seq[1]}, ${seq[2]}, ${seq[3]}, ?`, answer: ans, category: 'LOGIC IQ KHÓ', diff, hint: `Hiệu tăng +2 đều nhau (hoặc n×(n+1)) → ${k + 4} × ${k + 5} = ${ans}.` };
+          }
+          if (t === 3) {
+            // Fast Sum & Difference Logic
+            const small = randInt(6, 22), diffVal = randInt(4, 16) * 2;
+            const big = small + diffVal;
+            const askBig = Math.random() < 0.5;
+            return {
+              text: `Tổng 2 số = ${big + small}, Hiệu = ${diffVal} → Số ${askBig ? 'lớn' : 'bé'} = ?`,
+              answer: askBig ? big : small,
+              category: 'TƯ DUY TỔNG HIỆU',
+              diff,
+              hint: askBig ? `Số lớn = (Tổng + Hiệu) ÷ 2 = (${big + small} + ${diffVal}) ÷ 2 = ${big}.` : `Số bé = (Tổng − Hiệu) ÷ 2 = (${big + small} − ${diffVal}) ÷ 2 = ${small}.`
+            };
+          }
+          // Reverse logic puzzle
+          const ans = randInt(5, 18), m = randInt(3, 6), add = randInt(4, 15);
+          return { text: `Gấp ${m} lần 1 số rồi cộng ${add} được ${ans * m + add} → Số đó = ?`, answer: ans, category: 'SUY LUẬN NGƯỢC', diff, hint: `Đi ngược lại: (${ans * m + add} − ${add}) ÷ ${m} = ${ans}.` };
         }
 
-        // 3. Lũy thừa, Căn bậc 2/3, Hằng đẳng thức & Logarit
-        if (chosenTopic === 'power_log') {
+        // ==================== 3. CÂN BẰNG 2 VẾ & ĐIỀN SỐ THIẾU ====================
+        if (chosenTopic === 'balance') {
           if (diff === 'easy') {
-            const a = randInt(3, 9 + Math.floor(scale / 2)), b = randInt(2, 6);
-            return { text: `√${a * a} + ${b}² = ?`, answer: a + b * b, category: 'LŨY THỪA & CĂN', diff, hint: `√${a * a} = ${a} và ${b}² = ${b * b} → tổng = ${a + b * b}.` };
+            const t = randInt(1, 4);
+            if (t === 1) { const x = randInt(9, 38), b = randInt(8, 35); return { text: `? + ${b} = ${x + b}`, answer: x, category: 'ĐIỀN SỐ THIẾU', diff, hint: `Lấy ${x + b} − ${b} = ${x}.` }; }
+            if (t === 2) { const x = randInt(8, 34), b = randInt(12, 42); return { text: `${x + b} − ? = ${b}`, answer: x, category: 'ĐIỀN SỐ THIẾU', diff, hint: `Lấy ${x + b} − ${b} = ${x}.` }; }
+            if (t === 3) { const a = randInt(4, 9), x = randInt(3, 12); return { text: `${a} × ? = ${a * x}`, answer: x, category: 'ĐIỀN SỐ THIẾU', diff, hint: `Lấy ${a * x} ÷ ${a} = ${x}.` }; }
+            const a = randInt(3, 9), q = randInt(4, 12);
+            return { text: `? ÷ ${a} = ${q}`, answer: a * q, category: 'ĐIỀN SỐ THIẾU', diff, hint: `Lấy ${q} × ${a} = ${a * q}.` };
           }
           if (diff === 'medium') {
             const t = randInt(1, 3);
             if (t === 1) {
-              const c = randInt(2, 5 + Math.floor(scale / 2)), p = randInt(2, 5);
-              return { text: `∛${c * c * c} + 2^${p} = ?`, answer: c + Math.pow(2, p), category: 'CĂN BẬC 3 & LŨY THỪA', diff, hint: `∛${c * c * c} = ${c} và 2^${p} = ${Math.pow(2, p)} → tổng = ${c + Math.pow(2, p)}.` };
+              const a = randInt(15, 38), b = randInt(14, 34), c = randInt(10, a + b - 8);
+              return { text: `${a} + ${b} = ${c} + ?`, answer: a + b - c, category: 'CÂN BẰNG 2 VẾ', diff, hint: `Vế trái = ${a + b}, lấy ${a + b} − ${c} = ${a + b - c}.` };
             }
             if (t === 2) {
-              const exp = randInt(2, 6 + Math.floor(scale / 2)), add = randInt(4, 18);
-              return { text: `log₂(${Math.pow(2, exp)}) + ${add} = ?`, answer: exp + add, category: 'LOGARIT CƠ BẢN', diff, hint: `2^${exp} = ${Math.pow(2, exp)} nên log₂(${Math.pow(2, exp)}) = ${exp}, cộng ${add} = ${exp + add}.` };
+              const a = randInt(5, 11), b = randInt(4, 9), c = randInt(12, a * b - 6);
+              return { text: `${a} × ${b} = ${c} + ?`, answer: a * b - c, category: 'CÂN BẰNG 2 VẾ', diff, hint: `${a} × ${b} = ${a * b}, lấy ${a * b} − ${c} = ${a * b - c}.` };
             }
-            const a = randInt(8, 16), b = a - randInt(2, 4);
-            return { text: `${a}² − ${b}² = ?`, answer: a * a - b * b, category: 'HẰNG ĐẲNG THỨC', diff, hint: `a² − b² = (${a} − ${b})(${a} + ${b}) = ${a - b} × ${a + b} = ${a * a - b * b}.` };
+            const x = randInt(4, 13), m = randInt(3, 7), add = randInt(5, 18);
+            return { text: `? × ${m} + ${add} = ${x * m + add}`, answer: x, category: 'TÌM SỐ NHANH', diff, hint: `(${x * m + add} − ${add}) ÷ ${m} = ${x}.` };
           }
-          if (Math.random() < 0.5) {
-            const e2 = randInt(3, 6), e10 = randInt(2, 4), k = randInt(2, 5);
-            const ans = e2 * k + e10 * e10;
-            return { text: `log₂(${Math.pow(2, e2)})×${k} + (log₁₀(${Math.pow(10, e10)}))² = ?`, answer: ans, category: 'LOGARIT NÂNG CAO', diff, hint: `log₂(${Math.pow(2, e2)}) = ${e2}, log₁₀(${Math.pow(10, e10)}) = ${e10} → ${e2}×${k} + ${e10}² = ${ans}.` };
-          }
-          const a = randInt(14, 26), b = a - randInt(2, 5);
-          return { text: `${a}² − ${b}² = ?`, answer: a * a - b * b, category: 'HẰNG ĐẲNG THỨC', diff, hint: `(${a} − ${b}) × (${a} + ${b}) = ${a - b} × ${a + b} = ${a * a - b * b}.` };
-        }
-
-        // 4. Hệ phương trình & Đại số nhẩm
-        if (chosenTopic === 'algebra') {
-          if (diff === 'easy') {
-            if (Math.random() < 0.5) {
-              const x = randInt(3, 14 + scale), a = randInt(2, 6), b = randInt(4, 18);
-              return { text: `${a}x − ${b} = ${a * x - b} → x = ?`, answer: x, category: 'TÌM ẨN X', diff, hint: `Chuyển vế: ${a}x = ${a * x - b} + ${b} = ${a * x} → x = ${x}.` };
-            }
-            const x = randInt(4, 16 + scale), a = randInt(2, 5), b = randInt(3, 14);
-            return { text: `${a}x + ${b} = ${a * x + b} → x = ?`, answer: x, category: 'TÌM ẨN X', diff, hint: `${a}x = ${a * x + b} − ${b} = ${a * x} → x = ${x}.` };
-          }
-          if (diff === 'medium') {
-            if (Math.random() < 0.55) {
-              const y = randInt(2, 10 + scale), x = y + randInt(2, 12);
-              return { text: `x + y = ${x + y}, x − y = ${x - y} → x = ?`, answer: x, category: 'HỆ PHƯƠNG TRÌNH', diff, hint: `Cộng 2 vế: 2x = ${x + y} + ${x - y} = ${2 * x} → x = ${x}.` };
-            }
-            const x = randInt(5, 16), b = randInt(2, x - 2), a = randInt(2, 6);
-            return { text: `${a}(x − ${b}) = ${a * (x - b)} → x = ?`, answer: x, category: 'PHƯƠNG TRÌNH BẬC 1', diff, hint: `Chia hai vế cho ${a}: x − ${b} = ${x - b} → x = ${x}.` };
-          }
-          const x = randInt(3, 12 + scale), y = randInt(2, 9 + scale), a = randInt(2, 4);
-          return { text: `${a}x + y = ${a * x + y}, x + y = ${x + y} → x = ?`, answer: x, category: 'HỆ PHƯƠNG TRÌNH', diff, hint: `Trừ 2 phương trình: ${a - 1}x = ${(a - 1) * x} → x = ${x}.` };
-        }
-
-        // 5. Hình học (Tam giác, Hình thang, Hình thoi, Pytago, Thể tích) & Tổ hợp
-        if (chosenTopic === 'geom_comb') {
-          if (diff === 'easy') {
-            const t = randInt(1, 4);
-            if (t === 1) {
-              const a = randInt(5, 16), b = randInt(5, 16), c = randInt(Math.abs(a - b) + 2, a + b - 2);
-              return { text: `Tam giác 3 cạnh ${a}, ${b}, ${c} → Chu vi = ?`, answer: a + b + c, category: 'CHU VI TAM GIÁC', diff, hint: `Chu vi = ${a} + ${b} + ${c} = ${a + b + c}.` };
-            }
-            if (t === 2) {
-              const base = 2 * randInt(4, 12 + scale), h = randInt(4, 12);
-              return { text: `Tam giác đáy ${base}, cao ${h} → S = ?`, answer: (base * h) / 2, category: 'DIỆN TÍCH TAM GIÁC', diff, hint: `S = (${base} × ${h}) ÷ 2 = ${(base * h) / 2}.` };
-            }
-            if (t === 3) {
-              const side = randInt(4, 14 + scale);
-              return { text: `Hình vuông S = ${side * side} → Chu vi = ?`, answer: side * 4, category: 'HÌNH HỌC MINI', diff, hint: `Cạnh = √${side * side} = ${side}, chu vi = ${side} × 4 = ${side * 4}.` };
-            }
-            const d = randInt(6, 15), r = randInt(3, d - 1);
-            return { text: `Hình chữ nhật dài ${d}, rộng ${r} → S = ?`, answer: d * r, category: 'DIỆN TÍCH HCN', diff, hint: `S = dài × rộng = ${d} × ${r} = ${d * r}.` };
-          }
-          if (diff === 'medium') {
-            const t = randInt(1, 4);
-            if (t === 1) {
-              const a = randInt(35, 75), b = randInt(35, 80);
-              return { text: `Tam giác có 2 góc ${a}° và ${b}° → Góc còn lại?`, answer: 180 - a - b, category: 'GÓC TAM GIÁC', diff, hint: `Tổng 3 góc tam giác là 180° → 180 − ${a} − ${b} = ${180 - a - b}°.` };
-            }
-            if (t === 2) {
-              const a = randInt(6, 14), b = randInt(4, 12), h = 2 * randInt(3, 8);
-              const ans = ((a + b) * h) / 2;
-              return { text: `Hình thang đáy ${a} và ${b}, cao ${h} → S = ?`, answer: ans, category: 'DIỆN TÍCH HÌNH THANG', diff, hint: `S = (${a} + ${b}) × ${h} ÷ 2 = ${ans}.` };
-            }
-            if (t === 3) {
-              const d1 = 2 * randInt(4, 10), d2 = randInt(5, 13);
-              return { text: `Hình thoi 2 đường chéo ${d1} và ${d2} → S = ?`, answer: (d1 * d2) / 2, category: 'DIỆN TÍCH HÌNH THOI', diff, hint: `S = (${d1} × ${d2}) ÷ 2 = ${(d1 * d2) / 2}.` };
-            }
-            const a = randInt(3, 7);
-            return { text: `Hình lập phương cạnh ${a} → Thể tích V = ?`, answer: a * a * a, category: 'THỂ TÍCH LẬP PHƯƠNG', diff, hint: `V = ${a}³ = ${a * a * a}.` };
-          }
+          // Hard balance: two-side multiplication & bracket inversion
           const t = randInt(1, 3);
           if (t === 1) {
-            const [p1, p2, hyp] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20]]);
-            return { text: `Tam giác vuông 2 cạnh góc vuông ${p1} và ${p2} → Cạnh huyền = ?`, answer: hyp, category: 'ĐỊNH LÝ PYTAGO', diff, hint: `Pytago: √(${p1}² + ${p2}²) = √${p1 * p1 + p2 * p2} = ${hyp}.` };
+            const f1 = pick([3, 4, 5, 6]), f2 = randInt(4, 12), f3 = pick([2, 3, 4, 6]);
+            const prod = f1 * f2 * f3;
+            const a = f1 * f3, b = f2, c = f1 * 2;
+            if (prod % c === 0) {
+              return { text: `${a} × ${b} = ${c} × ?`, answer: prod / c, category: 'CÂN BẰNG TÍCH', diff, hint: `${a} × ${b} = ${prod}, chia ${c} = ${prod / c}.` };
+            }
+            return { text: `${f1 * 2} × ${f2} = ${f1} × ?`, answer: f2 * 2, category: 'CÂN BẰNG TÍCH', diff, hint: `${f1 * 2} gấp đôi ${f1}, nên ? = ${f2} × 2 = ${f2 * 2}.` };
           }
           if (t === 2) {
-            const n = randInt(5, 11 + Math.floor(scale / 2)), ans = (n * (n - 1)) / 2;
-            return { text: `Số cách chọn 2 người từ ${n} người = ?`, answer: ans, category: 'TỔ HỢP MINI', diff, hint: `Tổ hợp C(${n}, 2) = ${n} × ${n - 1} ÷ 2 = ${ans}.` };
+            const x = randInt(6, 22), d = randInt(3, 6), q = randInt(5, 14);
+            const total = x + d * q;
+            return { text: `(${total} − ?) ÷ ${d} = ${q}`, answer: x, category: 'ĐẢO NGƯỢC BIỂU THỨC', diff, hint: `${total} − ? = ${d} × ${q} = ${d * q} → ? = ${total} − ${d * q} = ${x}.` };
           }
-          const n = randInt(5, 10), ans = (n * (n - 3)) / 2;
-          return { text: `Đa giác ${n} cạnh có bao nhiêu đường chéo?`, answer: ans, category: 'HÌNH HỌC NÂNG CAO', diff, hint: `Số đường chéo = n(n − 3) ÷ 2 = ${n} × ${n - 3} ÷ 2 = ${ans}.` };
+          const a = randInt(6, 11), b = randInt(5, 9), c = randInt(4, 8), x = randInt(4, 12);
+          const rhs = a * b + c * x;
+          return { text: `${a} × ${b} + ${c} × ? = ${rhs}`, answer: x, category: 'CÂN BẰNG 2 VẾ', diff, hint: `${a} × ${b} = ${a * b} → ${c} × ? = ${rhs - a * b} → ? = ${x}.` };
         }
 
-        // 6. Số học & Mẹo tính nhanh
+        // ==================== 4. MẸO TÍNH NHẨM SIÊU TỐC ====================
+        if (chosenTopic === 'tricks') {
+          if (diff === 'easy') {
+            const t = randInt(1, 4);
+            if (t === 1) {
+              const near = pick([99, 98, 199]), b = randInt(24, 86);
+              return { text: `${near} + ${b} = ?`, answer: near + b, category: 'MẸO TRÒN CHỤC', diff, hint: `Cộng ${near + (near % 10 === 9 ? 1 : 2)} rồi trừ ${near % 10 === 9 ? 1 : 2} → ${near + b}.` };
+            }
+            if (t === 2) {
+              const b = randInt(124, 189), near = pick([99, 98]);
+              return { text: `${b} − ${near} = ?`, answer: b - near, category: 'MẸO TRÒN CHỤC', diff, hint: `Trừ 100 rồi cộng lại ${100 - near} → ${b - near}.` };
+            }
+            if (t === 3) {
+              const a = randInt(12, 48) * 2;
+              return { text: `${a} × 5 = ?`, answer: a * 5, category: 'MẸO NHÂN 5', diff, hint: `Chia đôi rồi thêm số 0: ${a} ÷ 2 = ${a / 2} → ${a * 5}.` };
+            }
+            const mid = randInt(12, 34), d = randInt(3, 9);
+            return { text: `Trung bình cộng của ${mid - d}, ${mid}, ${mid + d} = ?`, answer: mid, category: 'MẸO TRUNG BÌNH', diff, hint: `3 số cách đều nhau nên trung bình cộng là số ở giữa: ${mid}.` };
+          }
+          if (diff === 'medium') {
+            const t = randInt(1, 4);
+            if (t === 1) {
+              const a = randInt(4, 18) * 4;
+              return { text: `${a} × 25 = ?`, answer: a * 25, category: 'MẸO NHÂN 25', diff, hint: `Chia 4 rồi thêm hai số 0: ${a} ÷ 4 = ${a / 4} → ${a * 25}.` };
+            }
+            if (t === 2) {
+              const a = randInt(12, 38), k1 = randInt(3, 7), k2 = 10 - k1;
+              return { text: `${a} × ${k1} + ${a} × ${k2} = ?`, answer: a * 10, category: 'MẸO GHÉP NHÓM', diff, hint: `Đặt ${a} chung: ${a} × (${k1} + ${k2}) = ${a} × 10 = ${a * 10}.` };
+            }
+            if (t === 3) {
+              const a = randInt(13, 47), c = 100 - a, b = randInt(18, 69);
+              return { text: `${a} + ${b} + ${c} = ?`, answer: 100 + b, category: 'MẸO GHÉP TRÒN 100', diff, hint: `Ghép ${a} + ${c} = 100, cộng ${b} = ${100 + b}.` };
+            }
+            const a = randInt(12, 42);
+            return { text: `${a} × 9 = ?`, answer: a * 9, category: 'MẸO NHÂN 9', diff, hint: `Lấy ${a} × 10 − ${a} = ${a * 10} − ${a} = ${a * 9}.` };
+          }
+          // Hard mental math tricks (super fun & fast!)
+          const t = randInt(1, 4);
+          if (t === 1) {
+            // Symmetric multiplication: (m-1)*(m+1) = m^2 - 1!
+            const m = pick([10, 12, 15, 20, 25, 30]);
+            return { text: `${m - 1} × ${m + 1} = ?`, answer: m * m - 1, category: 'MẸO NHÂN ĐỐI XỨNG', diff, hint: `(${m} − 1)(${m} + 1) = ${m}² − 1 = ${m * m} − 1 = ${m * m - 1}.` };
+          }
+          if (t === 2) {
+            const a = randInt(12, 44) * 2;
+            return { text: `${a} × 15 = ?`, answer: a * 15, category: 'MẸO NHÂN 15', diff, hint: `Lấy ${a} × 10 cộng nửa của nó: ${a * 10} + ${a * 5} = ${a * 15}.` };
+          }
+          if (t === 3) {
+            const a = randInt(14, 38), b = randInt(12, 17), c = b - 10;
+            return { text: `${a} × ${b} − ${a} × ${c} = ?`, answer: a * 10, category: 'MẸO PHÂN PHỐI', diff, hint: `Đặt ${a} chung: ${a} × (${b} − ${c}) = ${a} × 10 = ${a * 10}.` };
+          }
+          const n = pick([8, 9, 10, 12, 15]);
+          const ans = (n * (n + 1)) / 2;
+          return { text: `1 + 2 + 3 + ... + ${n} = ?`, answer: ans, category: 'TỔNG NHANH', diff, hint: `Ghép cặp đầu cuối: ${n} × ${n + 1} ÷ 2 = ${ans}.` };
+        }
+
+        // ==================== 5. PHẦN TRĂM & PHÂN SỐ ĐẸP ====================
         if (diff === 'easy') {
-          const div = randInt(5, 9), q = randInt(6, 14 + scale), rem = randInt(1, div - 1);
-          return { text: `Số dư của ${div * q + rem} ÷ ${div} = ?`, answer: rem, category: 'SỐ HỌC NHANH', diff, hint: `${div} × ${q} = ${div * q}, còn dư ${rem}.` };
+          if (Math.random() < 0.55) {
+            const pct = pick([10, 20, 25, 50]);
+            const mult = pct === 25 ? 4 : pct === 20 ? 5 : pct === 10 ? 10 : 2;
+            const base = mult * randInt(4 + scale, 18 + scale * 2);
+            const ans = (base * pct) / 100;
+            return { text: `${pct}% của ${base} = ?`, answer: ans, category: 'PHẦN TRĂM NHANH', diff, hint: `${pct}% = 1/${mult}, lấy ${base} ÷ ${mult} = ${ans}.` };
+          }
+          const den = pick([2, 3, 4, 5]), num = randInt(1, den - 1), base = den * randInt(4 + scale, 15 + scale * 2);
+          const ans = (base / den) * num;
+          return { text: `${num}/${den} của ${base} = ?`, answer: ans, category: 'PHÂN SỐ ĐẸP', diff, hint: `Lấy ${base} ÷ ${den} = ${base / den}, nhân ${num} = ${ans}.` };
         }
         if (diff === 'medium') {
-          const g = randInt(3, 9 + scale), [m1, m2] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5]]);
-          const a = g * m1, b = g * m2;
-          if (Math.random() < 0.5) return { text: `ƯCLN(${a}, ${b}) = ?`, answer: g, category: 'SỐ HỌC (ƯCLN)', diff, hint: `Cả ${a} và ${b} đều chia hết cho ${g} (thương ${m1} và ${m2} nguyên tố cùng nhau).` };
-          const l = lcm(a, b);
-          if (l <= 999) return { text: `BCNN(${a}, ${b}) = ?`, answer: l, category: 'SỐ HỌC (BCNN)', diff, hint: `BCNN = (${a} × ${b}) ÷ ƯCLN(${a}, ${b}) = ${l}.` };
-          return { text: `ƯCLN(${a}, ${b}) = ?`, answer: g, category: 'SỐ HỌC (ƯCLN)', diff, hint: `Ước chung lớn nhất của ${a} và ${b} là ${g}.` };
+          const t = randInt(1, 3);
+          if (t === 1) {
+            const pct = pick([15, 30, 40, 60, 75]), base = 20 * randInt(3, 10 + scale);
+            const ans = (base * pct) / 100;
+            return { text: `${pct}% của ${base} = ?`, answer: ans, category: 'PHẦN TRĂM NHANH', diff, hint: `10% của ${base} là ${base / 10}, suy ra ${pct}% = ${ans}.` };
+          }
+          if (t === 2) {
+            const pct = pick([10, 20, 25, 50]), base = 20 * randInt(3, 10);
+            const up = Math.random() < 0.5;
+            const delta = (base * pct) / 100;
+            const ans = up ? base + delta : base - delta;
+            return { text: `${base} ${up ? 'tăng' : 'giảm'} ${pct}% = ?`, answer: ans, category: 'TĂNG GIẢM %', diff, hint: `${pct}% của ${base} là ${delta} → ${base} ${up ? '+' : '−'} ${delta} = ${ans}.` };
+          }
+          const pct = pick([20, 25, 50]), mult = 100 / pct, part = randInt(7, 28);
+          return { text: `${pct}% của ? bằng ${part}`, answer: part * mult, category: 'TÌM 100% NHANH', diff, hint: `${pct}% = 1/${mult} → cả số đó = ${part} × ${mult} = ${part * mult}.` };
         }
-        const b1 = pick([2, 3, 7, 8]), e1 = randInt(2, 4), b2 = pick([3, 4, 6, 9]), e2 = randInt(2, 3);
-        const ans = (Math.pow(b1, e1) + Math.pow(b2, e2)) % 10;
-        return { text: `Chữ số tận cùng của ${b1}^${e1} + ${b2}^${e2} = ?`, answer: ans, category: 'MẸO SỐ HỌC', diff, hint: `${b1}^${e1} tận cùng ${Math.pow(b1, e1) % 10}, ${b2}^${e2} tận cùng ${Math.pow(b2, e2) % 10} → tổng tận cùng là ${ans}.` };
+        // Hard frac_pct: clean 2-part mental math combination
+        if (Math.random() < 0.55) {
+          const pct = pick([20, 25, 50]), m1 = 100 / pct, base1 = m1 * randInt(5, 16);
+          const den = pick([3, 4, 5]), base2 = den * randInt(4, 14), num = randInt(1, den - 1);
+          const p1 = (base1 * pct) / 100, p2 = (base2 / den) * num;
+          return { text: `${pct}% của ${base1} + ${num}/${den} của ${base2} = ?`, answer: p1 + p2, category: '% & PHÂN SỐ', diff, hint: `${p1} + ${p2} = ${p1 + p2}.` };
+        }
+        const pct = pick([20, 25, 50]), base = 20 * randInt(4, 12), add = randInt(10, 35);
+        const after = base - (base * pct) / 100;
+        return { text: `${base} giảm ${pct}% rồi cộng ${add} = ?`, answer: after + add, category: 'NHẨM % 2 BƯỚC', diff, hint: `${base} giảm ${pct}% còn ${after}, cộng ${add} = ${after + add}.` };
       }
 
       // ===================== PRELOAD SPRITES =====================
@@ -7211,7 +7293,7 @@
           state.practiceTopic = btn.dataset.topic;
           document.querySelectorAll('.ptopic-btn').forEach(b => {
             const act = b.dataset.topic === state.practiceTopic;
-            const span2 = b.dataset.topic === 'num_theory' ? ' col-span-2' : '';
+            const span2 = '';
             b.className = (act
               ? 'ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-emerald-500/20 border-emerald-400 text-emerald-200'
               : 'ptopic-btn chamfer-btn py-2 px-2.5 border text-left text-xs font-bold bg-slate-900 border-slate-700 text-slate-300') + span2;
@@ -7240,37 +7322,41 @@
       el.btnMute.addEventListener('click', toggleMute);
       el.btnMenuMute.addEventListener('click', toggleMute);
 
-      let _lastNumTap = 0;
-      function triggerNumpadBtn(btn) {
-        const now = performance.now();
-        if (now - _lastNumTap < 45) return;
-        _lastNumTap = now;
+      let _lastNumPointerAt = 0;
+      function fireNumpadKey(key) {
         if (navigator.vibrate) navigator.vibrate(10);
-        flashVirtualKey(btn.dataset.key);
-        handleNumpadInput(btn.dataset.key);
+        flashVirtualKey(key);
+        handleNumpadInput(key);
       }
       el.numpadGrid.addEventListener('pointerdown', (e) => {
         const btn = e.target.closest('button[data-key]');
         if (!btn) return;
         e.preventDefault();
-        triggerNumpadBtn(btn);
+        _lastNumPointerAt = performance.now();
+        fireNumpadKey(btn.dataset.key);
       });
       el.numpadGrid.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-key]');
         if (!btn) return;
         e.preventDefault();
-        triggerNumpadBtn(btn);
+        // Suppress synthetic mobile click that fires 80-350ms after pointerdown!
+        if (performance.now() - _lastNumPointerAt < 650) return;
+        fireNumpadKey(btn.dataset.key);
       });
-      let _lastSubTap = 0;
-      function triggerSubmitBtn() {
-        const now = performance.now();
-        if (now - _lastSubTap < 60) return;
-        _lastSubTap = now;
+
+      let _lastSubPointerAt = 0;
+      el.btnSubmit.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        _lastSubPointerAt = performance.now();
         if (navigator.vibrate) navigator.vibrate(18);
         handleManualSubmit();
-      }
-      el.btnSubmit.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerSubmitBtn(); });
-      el.btnSubmit.addEventListener('click', (e) => { e.preventDefault(); triggerSubmitBtn(); });
+      });
+      el.btnSubmit.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (performance.now() - _lastSubPointerAt < 650) return;
+        if (navigator.vibrate) navigator.vibrate(18);
+        handleManualSubmit();
+      });
 
       window.addEventListener('keydown', (e) => {
         const ae = document.activeElement;
@@ -7920,8 +8006,8 @@
           else if (previewDemoPhase === 2 && elapsed > 1800) { previewDemoPhase = 0; previewPhaseAt = ts; }
 
           const poseKey = previewDemoPhase === 2 ? 'attack_heavy' : previewDemoPhase === 1 ? 'attack_light' : 'idle';
-          const cx = cw * 0.5, floorY = chH * 0.80;
-          const sz = Math.min(cw * 0.82, chH * 0.68, 250);
+          const cx = cw * 0.5, floorY = chH * (chH < 180 ? 0.86 : 0.80);
+          const sz = Math.min(cw * 0.82, chH * (chH < 180 ? 0.82 : 0.68), 250);
 
           pCtx.save();
           const bgG = pCtx.createRadialGradient(cx, floorY - sz * 0.42, 10, cx, floorY - sz * 0.42, sz * 0.88);
